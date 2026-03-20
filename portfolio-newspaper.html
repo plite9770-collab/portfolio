@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Engineer's Gazette — Rachit Raj Rathour</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,400;0,500;0,700;0,900;1,400;1,700;1,900&family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=IM+Fell+English:ital@0;1&family=Oswald:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    /* ═══ BASE ═══════════════════════════════════════════════════════ */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+    :root {
+      --newsprint:  #F2EFE4;
+      --newsprint2: #EAE6D9;
+      --ink:        #0A0908;
+      --ink-mid:    #2C2924;
+      --ink-light:  #6B6659;
+      --ink-faint:  #B5B0A4;
+      --red:        #C41E3A;
+      --red-dim:    #8B1429;
+      --rule-heavy: 2.5px;
+      --rule-light: 1px;
+      --col-gap:    28px;
+    }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Libre Baskerville', Georgia, serif;
+      background: #D8D4C8;
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    ::selection { background: rgba(196,30,58,0.15); }
+    ::-webkit-scrollbar { width: 4px; }
+    ::-webkit-scrollbar-track { background: var(--newsprint2); }
+    ::-webkit-scrollbar-thumb { background: var(--ink-light); }
+
+    /* ═══ NEWSPAPER WRAPPER ══════════════════════════════════════════ */
+    .newspaper {
+      max-width: 1160px; margin: 24px auto;
+      background: var(--newsprint);
+      box-shadow: 0 4px 40px rgba(0,0,0,0.35), 0 0 0 1px rgba(0,0,0,0.12);
+      position: relative;
+    }
+    /* Paper texture overlay */
+    .newspaper::before {
+      content: '';
+      position: absolute; inset: 0; pointer-events: none; z-index: 1;
+      background-image:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='400'%3E%3Cfilter id='paper'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23paper)' opacity='0.04'/%3E%3C/svg%3E");
+      opacity: 0.6;
+    }
+    .page { padding: 0 36px 48px; position: relative; z-index: 2; }
+
+    /* ═══ TICKER / TOP BAR ═══════════════════════════════════════════ */
+    .ticker-bar {
+      background: var(--ink); color: var(--newsprint);
+      padding: 5px 36px; display: flex; align-items: center;
+      gap: 20px; overflow: hidden;
+      font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1.5px;
+    }
+    .ticker-label {
+      background: var(--red); padding: 2px 10px;
+      font-weight: 700; letter-spacing: 2px; white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .ticker-track { overflow: hidden; flex: 1; }
+    .ticker-inner {
+      display: flex; gap: 60px; white-space: nowrap;
+      animation: ticker 28s linear infinite;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+    .ticker-item::before { content: '◆  '; font-size: 8px; }
+
+    /* ═══ MASTHEAD ═══════════════════════════════════════════════════ */
+    .masthead {
+      border-top: 5px solid var(--ink);
+      border-bottom: 3px solid var(--ink);
+      padding: 18px 0 14px;
+      text-align: center;
+      position: relative;
+    }
+    .masthead::after {
+      content: ''; display: block; margin-top: 12px;
+      border-top: 1px solid var(--ink);
+    }
+    .masthead-flag {
+      font-family: 'UnifrakturMaguntia', cursive;
+      font-size: clamp(52px, 8vw, 96px);
+      color: var(--ink); line-height: 1;
+      letter-spacing: 2px; margin-bottom: 6px;
+    }
+    .masthead-rule { height: 1px; background: var(--ink); margin: 8px 0 10px; }
+    .masthead-meta {
+      display: flex; justify-content: space-between; align-items: center;
+      font-family: 'Oswald', sans-serif; font-size: 10.5px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--ink-mid);
+    }
+    .masthead-edition { text-align: center; flex: 1; }
+    .masthead-price {
+      font-size: 11px; font-weight: 600;
+      border: 1px solid var(--ink-mid); padding: 2px 8px;
+    }
+    .masthead-tagline {
+      font-family: 'IM Fell English', serif; font-style: italic;
+      font-size: 13px; color: var(--ink-light); margin-top: 8px;
+    }
+
+    /* ═══ SECTION HEADER STRIPS ═════════════════════════════════════ */
+    .section-strip {
+      background: var(--ink); color: var(--newsprint);
+      padding: 5px 12px;
+      font-family: 'Oswald', sans-serif; font-size: 12px;
+      font-weight: 700; letter-spacing: 4px; text-transform: uppercase;
+      margin: 28px 0 18px;
+      display: flex; align-items: center; gap: 14px;
+    }
+    .section-strip .strip-rule {
+      flex: 1; height: 1px; background: rgba(255,255,255,0.25);
+    }
+    .section-strip.red-strip { background: var(--red); }
+
+    /* ═══ COLUMN GRID ════════════════════════════════════════════════ */
+    .cols-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0;
+    }
+    .cols-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0;
+    }
+    .cols-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+    .col {
+      padding: 0 var(--col-gap) 0 0;
+      border-right: 1px solid var(--ink-faint);
+    }
+    .col:last-child { padding-right: 0; border-right: none; }
+    .col:not(:first-child) { padding-left: var(--col-gap); }
+
+    /* ═══ TYPOGRAPHY ═════════════════════════════════════════════════ */
+    .headline-1 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(36px, 5vw, 62px);
+      font-weight: 900; line-height: 1.02;
+      color: var(--ink); letter-spacing: -0.5px;
+      margin-bottom: 10px;
+    }
+    .headline-1 em { font-style: italic; }
+    .headline-2 {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(22px, 3vw, 34px);
+      font-weight: 700; line-height: 1.1;
+      color: var(--ink); margin-bottom: 8px;
+    }
+    .headline-2 em { font-style: italic; }
+    .headline-3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 20px; font-weight: 700; line-height: 1.2;
+      color: var(--ink); margin-bottom: 6px;
+    }
+    .headline-3 em { font-style: italic; }
+    .headline-4 {
+      font-family: 'Oswald', sans-serif;
+      font-size: 15px; font-weight: 600; letter-spacing: 1.5px;
+      text-transform: uppercase; color: var(--ink);
+      border-bottom: 2px solid var(--ink); padding-bottom: 5px;
+      margin-bottom: 10px;
+    }
+    .deck {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: 14px; color: var(--ink-mid); line-height: 1.5;
+      border-top: 1px solid var(--ink-faint);
+      border-bottom: 1px solid var(--ink-faint);
+      padding: 7px 0; margin: 8px 0 12px;
+    }
+    .byline {
+      font-family: 'Oswald', sans-serif; font-size: 10.5px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--ink-light); margin-bottom: 10px;
+    }
+    .byline strong { color: var(--ink-mid); }
+    .body-text {
+      font-size: 13.5px; line-height: 1.75;
+      color: var(--ink-mid); margin-bottom: 12px;
+      text-align: justify; hyphens: auto;
+    }
+    .body-text:last-child { margin-bottom: 0; }
+    /* Drop cap */
+    .drop-cap::first-letter {
+      font-family: 'Playfair Display', serif;
+      font-size: 64px; font-weight: 900;
+      float: left; line-height: 0.72;
+      margin: 8px 8px 0 0; color: var(--ink);
+    }
+    /* Pull quote */
+    .pull-quote {
+      font-family: 'Playfair Display', serif; font-style: italic;
+      font-size: clamp(17px, 2vw, 22px); line-height: 1.4;
+      color: var(--ink); padding: 14px 0;
+      border-top: 2.5px solid var(--ink);
+      border-bottom: 2.5px solid var(--ink);
+      margin: 18px 0; text-align: center;
+    }
+    /* Kicker */
+    .kicker {
+      font-family: 'Oswald', sans-serif; font-size: 10.5px;
+      font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      color: var(--red); margin-bottom: 5px;
+    }
+    /* Continued */
+    .continued {
+      font-family: 'Oswald', sans-serif; font-size: 10.5px;
+      letter-spacing: 1px; text-transform: uppercase;
+      color: var(--ink-light); text-align: right; margin-top: 10px;
+      font-style: italic;
+    }
+    /* Dateline */
+    .dateline {
+      font-family: 'Oswald', sans-serif; font-size: 10.5px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: var(--ink-light); margin-bottom: 6px;
+    }
+
+    /* ═══ HORIZONTAL RULES ═══════════════════════════════════════════ */
+    hr { border: none; }
+    .rule-heavy { border-top: 2.5px solid var(--ink); margin: 16px 0; }
+    .rule-thin  { border-top: 1px solid var(--ink-faint); margin: 14px 0; }
+    .rule-double {
+      border-top: 3px double var(--ink); margin: 16px 0;
+    }
+    .rule-red { border-top: 2px solid var(--red); margin: 14px 0; }
+
+    /* ═══ FRONT PAGE LAYOUT ══════════════════════════════════════════ */
+    .front-lead {
+      display: grid;
+      grid-template-columns: 1fr 300px;
+      gap: 0;
+      padding-top: 20px;
+    }
+    .lead-story {
+      padding-right: var(--col-gap);
+      border-right: 1px solid var(--ink-faint);
+    }
+    .right-column {
+      padding-left: var(--col-gap);
+    }
+
+    /* ═══ PHOTO PLACEHOLDER ══════════════════════════════════════════ */
+    .photo-box {
+      background: var(--newsprint2);
+      border: 1px solid var(--ink-faint);
+      width: 100%; aspect-ratio: 16/9;
+      display: flex; align-items: center; justify-content: center;
+      flex-direction: column; gap: 8px;
+      margin-bottom: 8px; position: relative; overflow: hidden;
+    }
+    .photo-box.tall { aspect-ratio: 3/4; }
+    .photo-box-icon { font-size: 36px; opacity: 0.3; }
+    .photo-box-label {
+      font-family: 'Oswald', sans-serif; font-size: 10px;
+      letter-spacing: 2px; text-transform: uppercase; color: var(--ink-faint);
+    }
+    .photo-box .decorative-initials {
+      font-family: 'Playfair Display', serif; font-size: 120px; font-weight: 900;
+      color: transparent; -webkit-text-stroke: 1px var(--ink-faint);
+      line-height: 1; position: absolute; bottom: -20px; right: -10px;
+      opacity: 0.35;
+    }
+    .caption {
+      font-family: 'Oswald', sans-serif; font-size: 10px; letter-spacing: 0.5px;
+      color: var(--ink-light); font-style: italic; margin-bottom: 12px;
+    }
+    .caption strong { font-style: normal; font-weight: 600; color: var(--ink-mid); }
+
+    /* ═══ STAT BOXES (like stock prices) ════════════════════════════ */
+    .stat-table { width: 100%; border-collapse: collapse; }
+    .stat-table tr { border-bottom: 1px solid var(--ink-faint); }
+    .stat-table tr:last-child { border-bottom: none; }
+    .stat-table td { padding: 7px 4px; font-size: 12.5px; vertical-align: middle; }
+    .stat-table td:last-child { text-align: right; }
+    .stat-label-cell { font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1px; text-transform: uppercase; color: var(--ink-mid); }
+    .stat-value-cell {
+      font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 900;
+      color: var(--ink);
+    }
+    .stat-value-cell em { font-style: italic; color: var(--red); }
+    .stat-up { color: #166534; font-weight: 700; }
+
+    /* ═══ CLASSIFIED ADS (Skills grid) ══════════════════════════════ */
+    .classifieds {
+      background: var(--newsprint2);
+      border: 1.5px solid var(--ink);
+      padding: 14px 16px;
+      margin-bottom: 16px;
+    }
+    .classifieds-header {
+      font-family: 'Oswald', sans-serif; font-size: 11px;
+      font-weight: 700; letter-spacing: 3px; text-transform: uppercase;
+      border-bottom: 1px solid var(--ink); padding-bottom: 6px;
+      margin-bottom: 10px; display: flex; justify-content: space-between;
+      align-items: center;
+    }
+    .classified-item {
+      font-size: 12px; color: var(--ink-mid); line-height: 1.6;
+      padding: 4px 0; border-bottom: 1px dotted var(--ink-faint);
+    }
+    .classified-item:last-child { border-bottom: none; }
+    .classified-item strong { font-weight: 700; color: var(--ink); }
+    .classified-item em { font-style: italic; color: var(--ink-light); }
+
+    /* ═══ PROJECT ARTICLES ═══════════════════════════════════════════ */
+    .project-article { margin-bottom: 20px; }
+    .project-article + .project-article { padding-top: 16px; border-top: 1px solid var(--ink-faint); }
+    .proj-flag {
+      background: var(--red); color: #fff;
+      font-family: 'Oswald', sans-serif; font-size: 9px;
+      font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      display: inline-block; padding: 2px 8px; margin-bottom: 6px;
+    }
+    .proj-tech-inline {
+      font-family: 'Oswald', sans-serif; font-size: 10px;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--ink-light);
+      border-top: 1px solid var(--ink-faint); padding-top: 6px; margin-top: 8px;
+    }
+    .proj-metric-box {
+      background: var(--ink); color: var(--newsprint);
+      padding: 8px 12px; margin: 10px 0;
+      font-family: 'Oswald', sans-serif; font-size: 11px; letter-spacing: 1px;
+    }
+    .proj-metric-box .big-num {
+      font-family: 'Playfair Display', serif; font-size: 28px; font-weight: 900;
+      color: #F5C842; line-height: 1; display: block;
+    }
+
+    /* ═══ SIDEBAR BOXES ══════════════════════════════════════════════ */
+    .sidebar-box {
+      border: 1.5px solid var(--ink);
+      padding: 12px 14px; margin-bottom: 18px;
+      background: var(--newsprint2);
+    }
+    .sidebar-box-title {
+      font-family: 'Oswald', sans-serif; font-size: 11px;
+      font-weight: 700; letter-spacing: 2px; text-transform: uppercase;
+      border-bottom: 1.5px solid var(--ink); padding-bottom: 6px; margin-bottom: 10px;
+    }
+
+    /* ═══ AWARD NOTICE ═══════════════════════════════════════════════ */
+    .award-notice {
+      border: 3px double var(--ink);
+      padding: 20px; text-align: center;
+      margin-bottom: 18px; background: var(--newsprint2);
+      position: relative;
+    }
+    .award-notice::before, .award-notice::after {
+      content: '✦ ✦ ✦';
+      display: block; font-size: 10px; color: var(--ink-faint);
+      letter-spacing: 4px; margin-bottom: 10px;
+    }
+    .award-notice::after { margin-bottom: 0; margin-top: 10px; }
+    .award-notice-title {
+      font-family: 'Playfair Display', serif; font-size: 18px;
+      font-weight: 700; font-style: italic; margin-bottom: 8px;
+    }
+    .award-notice-body { font-size: 12px; color: var(--ink-mid); line-height: 1.7; }
+    .award-notice-fy {
+      font-family: 'Oswald', sans-serif; font-size: 11px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: var(--ink-light); margin-top: 8px;
+    }
+
+    /* ═══ EDUCATION BOX ══════════════════════════════════════════════ */
+    .edu-notice {
+      border: 1.5px solid var(--ink); padding: 16px;
+      margin-bottom: 16px;
+    }
+    .edu-notice-degree {
+      font-family: 'Playfair Display', serif; font-size: 16px;
+      font-weight: 700; margin-bottom: 4px;
+    }
+    .edu-notice-inst {
+      font-size: 12px; color: var(--ink-light); margin-bottom: 10px;
+    }
+    .edu-score-inline {
+      display: flex; align-items: baseline; gap: 4px;
+    }
+    .edu-score-big {
+      font-family: 'Playfair Display', serif; font-size: 40px;
+      font-weight: 900; color: var(--ink); line-height: 1;
+    }
+    .edu-score-unit {
+      font-family: 'Oswald', sans-serif; font-size: 11px;
+      letter-spacing: 1px; text-transform: uppercase; color: var(--ink-light);
+    }
+
+    /* ═══ BOTTOM STRIP ═══════════════════════════════════════════════ */
+    .bottom-strip {
+      background: var(--ink); color: var(--newsprint);
+      padding: 28px 36px;
+    }
+    .bottom-strip-grid {
+      display: grid; grid-template-columns: 1.5fr 1fr;
+      gap: 40px; align-items: center;
+    }
+    .contact-title-np {
+      font-family: 'Playfair Display', serif;
+      font-size: clamp(28px, 4vw, 44px); font-weight: 900;
+      line-height: 1.1; margin-bottom: 12px;
+    }
+    .contact-title-np em { font-style: italic; color: #F5C842; }
+    .contact-body { font-size: 13px; color: rgba(242,239,228,0.7); line-height: 1.8; }
+    .contact-body a { color: #F5C842; }
+    .contact-grid {
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .contact-item {
+      display: flex; align-items: flex-start; gap: 12px;
+      font-size: 13px; color: rgba(242,239,228,0.8);
+      padding: 10px 12px; border: 1px solid rgba(255,255,255,0.1);
+    }
+    .contact-item:hover { background: rgba(255,255,255,0.06); }
+    .contact-item-icon { font-size: 18px; flex-shrink: 0; }
+    .ci-label {
+      font-family: 'Oswald', sans-serif; font-size: 9.5px;
+      letter-spacing: 2px; text-transform: uppercase;
+      color: rgba(255,255,255,0.4);
+    }
+    .ci-val { font-size: 13.5px; color: var(--newsprint); font-weight: 500; margin-top: 2px; }
+    .contact-cta {
+      display: inline-block; margin-top: 16px;
+      padding: 11px 32px; background: #F5C842; color: var(--ink);
+      font-family: 'Oswald', sans-serif; font-size: 11px; font-weight: 700;
+      letter-spacing: 3px; text-transform: uppercase; text-decoration: none;
+      transition: background 0.2s;
+    }
+    .contact-cta:hover { background: #fdd755; }
+
+    /* ═══ PAPER FOOTER ═══════════════════════════════════════════════ */
+    .paper-footer {
+      background: #0A0908; padding: 12px 36px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .paper-footer p {
+      font-family: 'Oswald', sans-serif; font-size: 9.5px;
+      letter-spacing: 1.5px; text-transform: uppercase;
+      color: rgba(242,239,228,0.3);
+    }
+    .paper-footer span { color: rgba(245,200,66,0.7); }
+
+    /* ═══ REVEAL ═════════════════════════════════════════════════════ */
+    .reveal {
+      opacity: 0; transform: translateY(16px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* ═══ RESPONSIVE ═════════════════════════════════════════════════ */
+    @media (max-width: 860px) {
+      .front-lead { grid-template-columns: 1fr; }
+      .lead-story { border-right: none; padding-right: 0; }
+      .right-column { padding-left: 0; border-top: 1px solid var(--ink-faint); margin-top: 20px; padding-top: 20px; }
+      .cols-3, .cols-4 { grid-template-columns: 1fr 1fr; }
+      .newspaper { margin: 0; }
+      .page { padding: 0 18px 32px; }
+      .ticker-bar { padding: 5px 18px; }
+      .bottom-strip { padding: 24px 18px; }
+      .bottom-strip-grid { grid-template-columns: 1fr; }
+      .paper-footer { padding: 12px 18px; }
+    }
+    @media (max-width: 560px) {
+      .cols-3, .cols-4, .cols-2 { grid-template-columns: 1fr; }
+      .col { border-right: none; padding-right: 0; padding-left: 0; }
+      .col:not(:first-child) { padding-top: 16px; border-top: 1px solid var(--ink-faint); }
+      .masthead-flag { font-size: 38px; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="newspaper">
+
+  <!-- ═══ BREAKING NEWS TICKER ═══════════════════════════════════════ -->
+  <div class="ticker-bar">
+    <div class="ticker-label">BREAKING</div>
+    <div class="ticker-track">
+      <div class="ticker-inner">
+        <span class="ticker-item">9+ enterprise tools delivered at Sai Life Sciences since July 2024</span>
+        <span class="ticker-item">DMPK Report Automation reduces processing time from 1–2 days to 2–5 minutes</span>
+        <span class="ticker-item">Employee of the Quarter — FY 2025–26 Q2 · Sai Life Sciences</span>
+        <span class="ticker-item">IT Access Portal brings compliance and audit readiness to user access management</span>
+        <span class="ticker-item">CAPEX Management System digitises approval workflows with Oracle ERP integration</span>
+        <span class="ticker-item">9+ enterprise tools delivered at Sai Life Sciences since July 2024</span>
+        <span class="ticker-item">DMPK Report Automation reduces processing time from 1–2 days to 2–5 minutes</span>
+        <span class="ticker-item">Employee of the Quarter — FY 2025–26 Q2 · Sai Life Sciences</span>
+        <span class="ticker-item">IT Access Portal brings compliance and audit readiness to user access management</span>
+        <span class="ticker-item">CAPEX Management System digitises approval workflows with Oracle ERP integration</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ MASTHEAD ═══════════════════════════════════════════════════ -->
+  <div class="page">
+    <div class="masthead">
+      <div class="masthead-flag">The Engineer's Gazette</div>
+      <div class="masthead-rule"></div>
+      <div class="masthead-meta">
+        <span>VOL. I — EST. JULY 2024</span>
+        <span class="masthead-edition"><em>Portfolio Edition — Software Engineer</em></span>
+        <span class="masthead-price">AMARKANTAK, M.P. &nbsp;|&nbsp; FREE</span>
+      </div>
+      <div class="masthead-tagline">"Building software that helps teams focus on what matters"</div>
+    </div>
+
+    <hr class="rule-heavy" />
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- FRONT PAGE                                                   -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <div class="front-lead reveal">
+
+      <!-- LEAD STORY -->
+      <div class="lead-story">
+        <div class="kicker">Full-Stack Engineer · Sai Life Sciences</div>
+        <h1 class="headline-1">Building <em>Enterprise Tools</em><br>That Make Work Easier</h1>
+        <div class="deck">
+          A full-stack engineer focused on understanding real problems and delivering software
+          that simplifies workflows across lab operations, compliance, finance, and HR.
+        </div>
+        <div class="byline">By <strong>The Gazette Editorial Board</strong> &nbsp;·&nbsp; AMARKANTAK, M.P.</div>
+
+        <div class="body-text drop-cap">
+          A software engineer at Sai Life Sciences, working closely with teams across the
+          organisation to understand their challenges and build internal tools that address
+          them — covering areas from laboratory instrumentation management to capital
+          expenditure governance.
+        </div>
+        <div class="body-text">
+          One of the more notable outcomes has been the DMPK Report Automation Tool, which
+          helped reduce a time-consuming manual reporting process — previously taking
+          <strong>one to two working days</strong> — down to around
+          <strong>two to five minutes</strong>, freeing up significant time and effort for
+          the DMPK team.
+        </div>
+
+        <div class="pull-quote">
+          "Good software should make everyday work feel a little less like work."
+        </div>
+
+        <div class="body-text">
+          The role involves more than just writing code. Working alongside stakeholders,
+          the work spans requirements gathering, database design, system architecture,
+          deployment, and ongoing support — staying involved through the full lifecycle
+          of each project.
+        </div>
+        <div class="body-text">
+          Projects are built on a stack that includes React, .NET Core, Python, MSSQL,
+          Oracle SQL, Microsoft Graph API, and Oracle ERP, fitting into the organisation's
+          existing infrastructure.
+        </div>
+        <div class="continued">Continued on Page 2 ❯</div>
+      </div>
+
+      <!-- RIGHT COLUMN -->
+      <div class="right-column">
+
+        <!-- Profile photo box -->
+        <div class="photo-box tall">
+          <div class="decorative-initials">RR</div>
+          <div class="photo-box-icon">👤</div>
+          <div class="photo-box-label">Rachit Raj Rathour</div>
+        </div>
+        <div class="caption">Software Engineer · Sai Life Sciences · Amarkantak, M.P.</div>
+
+        <hr class="rule-heavy" />
+
+        <!-- Key stats -->
+        <div class="sidebar-box">
+          <div class="sidebar-box-title">At a Glance</div>
+          <table class="stat-table">
+            <tr>
+              <td class="stat-label-cell">Projects Shipped</td>
+              <td class="stat-value-cell">9<em>+</em></td>
+            </tr>
+            <tr>
+              <td class="stat-label-cell">Time Saved (DMPK)</td>
+              <td class="stat-value-cell"><span class="stat-up">~98%</span></td>
+            </tr>
+            <tr>
+              <td class="stat-label-cell">Employee of Qtr</td>
+              <td class="stat-value-cell">2<em>×</em></td>
+            </tr>
+            <tr>
+              <td class="stat-label-cell">GPA Achieved</td>
+              <td class="stat-value-cell">8.8</td>
+            </tr>
+            <tr>
+              <td class="stat-label-cell">12th Percentage</td>
+              <td class="stat-value-cell">93.2%</td>
+            </tr>
+          </table>
+        </div>
+
+        <!-- Contact box -->
+        <div class="sidebar-box">
+          <div class="sidebar-box-title">Contact</div>
+          <div class="classified-item">📧 <strong>Email</strong><br><em>rachitrajrathour@gmail.com</em></div>
+          <div class="classified-item">📱 <strong>Phone</strong><br><em>+91 9770939157</em></div>
+          <div class="classified-item">🔗 <strong>LinkedIn</strong><br><em>linkedin.com/in/rachit-raj-rathour</em></div>
+          <div class="classified-item">📍 <strong>Location</strong><br><em>Amarkantak, Madhya Pradesh</em></div>
+        </div>
+
+      </div>
+    </div>
+
+    <hr class="rule-double" />
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- SECTION: KEY PROJECTS                                        -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <div class="section-strip red-strip">
+      <span>Key Projects</span>
+      <div class="strip-rule"></div>
+      <span>Continued from Page 1</span>
+    </div>
+
+    <div class="cols-3 reveal">
+      <!-- Project 1 -->
+      <div class="col">
+        <div class="project-article">
+          <span class="proj-flag">High Impact</span>
+          <h3 class="headline-3">DMPK Report <br><em>Automation Tool</em></h3>
+          <div class="byline">Internal · Sai Life Sciences</div>
+          <div class="proj-metric-box">
+            <span class="big-num">~98%</span>
+            Time reduction per report run
+          </div>
+          <div class="body-text">
+            Automated assay report generation for the DMPK department. A React + Python
+            pipeline handles data extraction, transformation and Excel report generation
+            end-to-end — reducing what was once a 1–2 day manual process to mere minutes.
+          </div>
+          <div class="proj-tech-inline">
+            React · Flask · Pandas · NumPy · OpenPyXL · SQL
+          </div>
+        </div>
+        <div class="project-article">
+          <h3 class="headline-3">IT Access <em>Portal</em></h3>
+          <div class="byline">Compliance · Sai Life Sciences</div>
+          <div class="body-text">
+            Centralised platform for user access, hardware and software requests. Integrates
+            Microsoft Graph API for identity management, supports quarterly access reviews,
+            and auto de-provisions inactive accounts. Replaced spreadsheet tracking entirely.
+          </div>
+          <div class="proj-tech-inline">
+            .NET Core · Razor Pages · Entity Framework · MS Graph API · MSSQL
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 2 -->
+      <div class="col">
+        <div class="project-article">
+          <h3 class="headline-3">CAPEX Management <em>System</em></h3>
+          <div class="byline">Finance · Oracle ERP</div>
+          <div class="body-text">
+            Full capital expenditure lifecycle: CER, PR, and PO workflows with Oracle ERP
+            integration. Digitised approval chains previously managed over email chains,
+            significantly improving turnaround time and financial visibility.
+          </div>
+          <div class="proj-tech-inline">
+            React · .NET Core · EF · Oracle SQL · MSSQL
+          </div>
+        </div>
+        <hr class="rule-thin" />
+        <div class="project-article">
+          <h3 class="headline-3">Instrument Reservation <em>&amp; Monitoring</em></h3>
+          <div class="byline">Laboratory Operations</div>
+          <div class="body-text">
+            Lab instrument booking with approval workflows, maintenance tracking and
+            calibration scheduling. Reduced conflicts, improved utilisation, minimised
+            unplanned downtime.
+          </div>
+          <div class="proj-tech-inline">
+            .NET Core · Razor Pages · Dapper · MSSQL
+          </div>
+        </div>
+        <hr class="rule-thin" />
+        <div class="project-article">
+          <h3 class="headline-3">Timesheet Management <em>System</em></h3>
+          <div class="byline">HR &amp; Resource Planning</div>
+          <div class="body-text">
+            Web-based daily task and FTE hour tracking across departments. Eliminated manual
+            spreadsheet reporting and provided real-time resource visibility to management.
+          </div>
+          <div class="proj-tech-inline">
+            React · .NET Core Web API · EF · MSSQL
+          </div>
+        </div>
+      </div>
+
+      <!-- Project 3 -->
+      <div class="col">
+        <div class="photo-box" style="aspect-ratio:4/3">
+          <div class="photo-box-label">Project Architecture</div>
+          <div style="font-size:52px;opacity:0.15">🏗</div>
+        </div>
+        <div class="caption"><strong>PROJECT OVERVIEW</strong> — Work spans compliance, laboratory operations, finance, and HR across Sai Life Sciences.</div>
+
+        <div class="project-article">
+          <h3 class="headline-3">Third Party Risk <em>Management</em></h3>
+          <div class="byline">Compliance &amp; Governance</div>
+          <div class="body-text">
+            Vendor risk assessment with automated scoring workflows and compliance documentation
+            to meet governance and audit requirements.
+          </div>
+          <div class="proj-tech-inline">
+            React · .NET Core · MSSQL
+          </div>
+        </div>
+        <hr class="rule-thin" />
+        <div class="classifieds">
+          <div class="classifieds-header">
+            <span>Also Delivered</span>
+          </div>
+          <div class="classified-item"><strong>Discovery Chemplanner</strong> — <em>Chemical planning tool</em></div>
+          <div class="classified-item"><strong>Sai Screener</strong> — <em>Screening system</em></div>
+          <div class="classified-item"><strong>Client Feedback</strong> — <em>Feedback management</em></div>
+          <div class="classified-item"><strong>ALCOA+ Compliance</strong> — <em>Data integrity system</em></div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule-double" />
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- SKILLS: CLASSIFIED ADS SECTION                               -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <div class="section-strip">
+      <span>Technical Skills</span>
+      <div class="strip-rule"></div>
+      <span>Classified Notices</span>
+    </div>
+
+    <div class="cols-4 reveal">
+      <div class="col">
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Frontend</span></div>
+          <div class="classified-item"><strong>React</strong> — <em>Primary UI framework</em></div>
+          <div class="classified-item"><strong>Shadcn</strong> — <em>Component library</em></div>
+          <div class="classified-item"><strong>Bootstrap</strong> — <em>CSS framework</em></div>
+          <div class="classified-item"><strong>jQuery</strong> — <em>DOM manipulation</em></div>
+          <div class="classified-item"><strong>Razor Pages</strong> — <em>.NET UI layer</em></div>
+          <div class="classified-item"><strong>JavaScript</strong> — <em>Scripting</em></div>
+          <div class="classified-item"><strong>HTML5 / CSS3</strong> — <em>Mark-up &amp; styling</em></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Backend</span></div>
+          <div class="classified-item"><strong>.NET Core</strong> — <em>Primary platform</em></div>
+          <div class="classified-item"><strong>Web API</strong> — <em>REST services</em></div>
+          <div class="classified-item"><strong>Python / Flask</strong> — <em>Data & automation</em></div>
+          <div class="classified-item"><strong>C#</strong> — <em>Application logic</em></div>
+        </div>
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Data</span></div>
+          <div class="classified-item"><strong>Pandas / NumPy</strong> — <em>Processing</em></div>
+          <div class="classified-item"><strong>OpenPyXL</strong> — <em>Report generation</em></div>
+          <div class="classified-item"><strong>Automation</strong> — <em>Workflow scripting</em></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Databases</span></div>
+          <div class="classified-item"><strong>MSSQL</strong> — <em>Primary RDBMS</em></div>
+          <div class="classified-item"><strong>PostgreSQL</strong> — <em>Open-source DB</em></div>
+          <div class="classified-item"><strong>DB Design</strong> — <em>Schema architecture</em></div>
+          <div class="classified-item"><strong>T-SQL</strong> — <em>Queries &amp; procs</em></div>
+        </div>
+      </div>
+      <div class="col">
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Tools &amp; APIs</span></div>
+          <div class="classified-item"><strong>Entity Framework</strong> — <em>ORM</em></div>
+          <div class="classified-item"><strong>Dapper</strong> — <em>Micro-ORM</em></div>
+          <div class="classified-item"><strong>MS Graph API</strong> — <em>Identity</em></div>
+          <div class="classified-item"><strong>Oracle ERP</strong> — <em>Integration</em></div>
+        </div>
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Infrastructure</span></div>
+          <div class="classified-item"><strong>Docker</strong> — <em>Containerisation</em></div>
+          <div class="classified-item"><strong>Linux</strong> — <em>Server environment</em></div>
+          <div class="classified-item"><strong>Windows Server</strong> — <em>Hosting &amp; IIS</em></div>
+          <div class="classified-item"><strong>Deployment</strong> — <em>CI/CD &amp; ops</em></div>
+        </div>
+        <div class="classifieds">
+          <div class="classifieds-header"><span>Engineering</span></div>
+          <div class="classified-item"><strong>Architecture</strong> — <em>System design</em></div>
+          <div class="classified-item"><strong>Stakeholders</strong> — <em>Req. gathering</em></div>
+          <div class="classified-item"><strong>Maintenance</strong> — <em>Support &amp; updates</em></div>
+        </div>
+      </div>
+    </div>
+
+    <hr class="rule-double" />
+
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <!-- AWARDS & EDUCATION                                           -->
+    <!-- ════════════════════════════════════════════════════════════ -->
+    <div class="section-strip">
+      <span>Awards &amp; Education</span>
+      <div class="strip-rule"></div>
+      <span>Official Notices</span>
+    </div>
+
+    <div class="cols-3 reveal">
+      <!-- Awards -->
+      <div class="col">
+        <div class="award-notice">
+          <div class="award-notice-title">Employee of the Quarter</div>
+          <div class="award-notice-body">
+            Presented for contribution, collaboration, and consistent delivery of
+            internal tools at Sai Life Sciences.
+          </div>
+          <div class="award-fy">FY 2024–25 · QUARTER 3</div>
+        </div>
+        <div class="award-notice">
+          <div class="award-notice-title">Employee of the Quarter</div>
+          <div class="award-notice-body">
+            Recognising continued effort, teamwork, and delivery of useful software
+            for the organisation.
+          </div>
+          <div class="award-fy">FY 2025–26 · QUARTER 2</div>
+        </div>
+      </div>
+
+      <!-- Impact highlight -->
+      <div class="col">
+        <div class="kicker">Project Spotlight</div>
+        <h2 class="headline-2"><em>From Days<br>to Minutes</em></h2>
+        <div class="deck">How automation helped a team reclaim their time.</div>
+        <div class="body-text">
+          The DMPK Report Automation Tool addressed a pain point the team had lived with
+          for a long time. Before it was built, the DMPK department spent between one and
+          two full working days manually putting together assay reports.
+        </div>
+        <div class="body-text">
+          The automated pipeline — built using React, Python, Pandas, and OpenPyXL — now
+          handles the same task in two to five minutes, giving the team back meaningful
+          time they can spend on actual science.
+        </div>
+        <div class="pull-quote">
+          "1–2 days<br>to 2–5 minutes."
+        </div>
+        <div class="body-text">
+          It's a good example of what can happen when a software solution is built around
+          how a team actually works.
+        </div>
+      </div>
+
+      <!-- Education -->
+      <div class="col">
+        <div class="headline-4">Educational Record</div>
+
+        <div class="edu-notice">
+          <div class="edu-notice-degree">B.VOC Software Development</div>
+          <div class="edu-notice-inst">Indira Gandhi National Tribal University</div>
+          <div class="edu-score-inline">
+            <div class="edu-score-big">8.8</div>
+            <div class="edu-score-unit">&nbsp;CGPA / 10</div>
+          </div>
+        </div>
+
+        <div class="edu-notice">
+          <div class="edu-notice-degree">12th Standard — PCM</div>
+          <div class="edu-notice-inst">Kalyanika Kendriya Shiksha Niketan</div>
+          <div class="edu-score-inline">
+            <div class="edu-score-big">93.2</div>
+            <div class="edu-score-unit">&nbsp;PERCENT</div>
+          </div>
+        </div>
+
+        <hr class="rule-thin" />
+
+        <div class="sidebar-box">
+          <div class="sidebar-box-title">Professional Profile</div>
+          <div class="classified-item"><strong>Current Employer:</strong> Sai Life Sciences</div>
+          <div class="classified-item"><strong>Since:</strong> July 2024 — Present</div>
+          <div class="classified-item"><strong>Specialisation:</strong> Enterprise Full-Stack</div>
+          <div class="classified-item"><strong>Domain:</strong> Life Sciences / Pharma IT</div>
+          <div class="classified-item"><strong>Status:</strong> Open to Opportunities</div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- end .page -->
+
+  <!-- ═══ CONTACT STRIP ════════════════════════════════════════════ -->
+  <div class="bottom-strip">
+    <div class="bottom-strip-grid">
+      <div>
+        <div class="contact-title-np">Let's Build<br><em>Something Together.</em></div>
+        <p class="contact-body">
+          Available for new opportunities, collaborations, and conversations.<br>
+          Reach out through any channel listed — responses guaranteed within one business day.
+        </p>
+        <a href="mailto:rachitrajrathour@gmail.com" class="contact-cta">Send a Message</a>
+      </div>
+      <div class="contact-grid">
+        <a href="mailto:rachitrajrathour@gmail.com" class="contact-item" style="text-decoration:none">
+          <div class="contact-item-icon">📧</div>
+          <div>
+            <div class="ci-label">Email</div>
+            <div class="ci-val">rachitrajrathour@gmail.com</div>
+          </div>
+        </a>
+        <a href="tel:+919770939157" class="contact-item" style="text-decoration:none">
+          <div class="contact-item-icon">📱</div>
+          <div>
+            <div class="ci-label">Phone</div>
+            <div class="ci-val">+91 9770939157</div>
+          </div>
+        </a>
+        <a href="https://linkedin.com/in/rachit-raj-rathour" target="_blank" class="contact-item" style="text-decoration:none">
+          <div class="contact-item-icon">🔗</div>
+          <div>
+            <div class="ci-label">LinkedIn</div>
+            <div class="ci-val">linkedin.com/in/rachit-raj-rathour</div>
+          </div>
+        </a>
+        <div class="contact-item">
+          <div class="contact-item-icon">📍</div>
+          <div>
+            <div class="ci-label">Location</div>
+            <div class="ci-val">Amarkantak, Madhya Pradesh</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══ PAPER FOOTER ══════════════════════════════════════════════ -->
+  <div class="paper-footer">
+    <p>The Engineer's Gazette &nbsp;·&nbsp; Vol. I &nbsp;·&nbsp; Portfolio of <span>Rachit Raj Rathour</span></p>
+    <p><span id="year"></span> &nbsp;·&nbsp; Amarkantak, M.P.</p>
+  </div>
+
+</div><!-- end .newspaper -->
+
+<script>
+  document.getElementById('year').textContent = new Date().getFullYear();
+
+  /* Reveal */
+  const obs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('visible'); obs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => obs.observe(el));
+</script>
+</body>
+</html>
